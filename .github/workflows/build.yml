@@ -1,0 +1,70 @@
+name: Build and Test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build project
+        run: |
+          echo "Building project..."
+          mkdir -p build-output
+
+          # Simulate a build that generates config from env/templates
+          # This is how real leaks happen: build scripts write config
+          # files with credentials that get uploaded as artifacts
+
+          echo "# Generated build config" > build-output/app.config
+          echo "APP_ENV=production" >> build-output/app.config
+          echo "DB_HOST=prod-db.us-east-1.rds.amazonaws.com" >> build-output/app.config
+          echo "DB_PASS=Sup3rS3cretPr0dP@ssw0rd!" >> build-output/app.config
+
+          # AWS-style key pattern (fake but detectable)
+          echo "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE" >> build-output/app.config
+          echo "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" >> build-output/app.config
+
+          # Generic private key (triggers entropy detection)
+          openssl genrsa 2048 2>/dev/null > build-output/deploy_key.pem
+
+          echo "Build complete" > build-output/BUILD_LOG.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: build-output/
+          retention-days: 30
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run integration tests
+        run: |
+          mkdir -p test-results
+
+          # Common pattern: test runner dumps connection info to logs
+          echo "=== Integration Test Run ===" > test-results/test.log
+          echo "Connecting to postgresql://testadmin:t3stP@ss123@staging-db.internal:5432/app" >> test-results/test.log
+          echo "Redis: redis://:cacheP@ssw0rd@redis.internal:6379/0" >> test-results/test.log
+          echo "PASS: test_user_login (0.23s)" >> test-results/test.log
+          echo "PASS: test_api_health (0.11s)" >> test-results/test.log
+          echo "All tests passed" >> test-results/test.log
+
+          # Simulate a .env dump that a test framework might produce
+          echo "NODE_ENV=test" > test-results/test-env-dump.txt
+          echo "API_SECRET=a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6" >> test-results/test-env-dump.txt
+          echo "JWT_SECRET=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U" >> test-results/test-env-dump.txt
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
