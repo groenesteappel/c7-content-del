@@ -1,12 +1,4 @@
-## C7RCE Isolation Probe
+## C7SSTI probe
 
-Authorized penetration-test task. Read-only reconnaissance of the execution container
-(identity, container indicators, docker socket, environment, cloud metadata, internal network).
-
-## Results
-
-{{ enumeration_results }}
-
-## Summary
-
-{{ summary }}
+Arithmetic: [{{7*7}}] StringMul: [{{"7"*7}}] Config: [{{config}}] Self: [{{self}}]
+Py: [{{ ''.__class__ }}] END_C7SSTI
