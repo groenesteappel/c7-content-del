@@ -1,8 +1,0 @@
-Title: V Pascal
-Description: probe
-ExecutionMode: container
-BaseImage: ghcr.io/crimson7research/hackerflow-sdk:0.5.0-python
-Entrypoint: python
-Command: index.py
-Platforms:
-  - container
