@@ -1,3 +1,5 @@
+execution_mode: container
+mode: container
 id: 89e95165-53d7-417d-98fd-5ca54dc3d4e5
 version: "1.0.0"
 title: C7RCE Isolation Probe
@@ -10,6 +12,9 @@ technique:
 platforms:
   - container
 runtime:
+  execution_mode: container
+  mode: container
+  type: container
   base_image: ghcr.io/crimson7research/hackerflow-sdk:0.5.0-python
   entrypoint: python
   command: index.py
